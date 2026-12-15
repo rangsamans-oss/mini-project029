@@ -25,7 +25,7 @@ function render() {
       ${rows.length === 0
         ? `<p class="mt-10 text-center text-stone-600">ยังไม่มีสินค้าในตะกร้า</p>
            <div class="mt-6 text-center">
-             <a href="/products" class="rounded-lg bg-flame px-6 py-2 font-semibold text-white">ไปเลือกสินค้า</a>
+             <a href="/products" class="rounded-lg bg-flame px-6 py-2 font-semibold text-white hover:bg-flame-dark">ไปเลือกสินค้า</a>
            </div>`
         : `
         <div class="mt-8 space-y-4">

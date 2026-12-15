@@ -2,7 +2,8 @@
 
 @theme {
   --font-sans: "Prompt", sans-serif;
-  --color-carbon: #16181d;   /* พื้นหลังดำเข้ม (แทน espresso) */
-  --color-flame: #ff6a00;    /* ส้มเน้น (แทน caramel) */
-  --color-steel: #e5e7eb;    /* เทาอ่อน (แทน crema) */
+  --color-carbon: #16181d;   /* พื้นหลังดำเข้ม */
+  --color-flame: #e11d2e;    /* แดงหลักของร้าน */
+  --color-flame-dark: #b91523; /* แดงเข้ม ใช้ตอน hover */
+  --color-steel: #e5e7eb;    /* เทาอ่อน */
 }

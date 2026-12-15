@@ -1,55 +1,87 @@
 export const products = [
-  { id: 1, name: 'ยาง Michelin 195/65 R15', price: 2600, type: 'tire', icon: '🛞' },
-  { id: 2, name: 'ยาง Bridgestone 205/55 R16', price: 2900, type: 'tire', icon: '🛞' },
-  { id: 3, name: 'ยาง Yokohama 265/65 R17', price: 3800, type: 'tire', icon: '🛞' },
-  { id: 4, name: 'โช๊คอัพหน้า Monroe', price: 1800, type: 'shock', icon: '🔧' },
-  { id: 5, name: 'โช๊คอัพหลัง KYB', price: 1900, type: 'shock', icon: '🔧' },
-  { id: 6, name: 'โช๊คอัพโหลดสูง (กระบะ)', price: 2400, type: 'shock', icon: '🔧' },
+  { id: 1, cat: 'strawberry', icon: '🍓', name: 'สตรอว์เบอร์รี พันธุ์พระราชทาน 80', price: 30 },
+  { id: 2, cat: 'strawberry', icon: '🍓', name: 'สตรอว์เบอร์รี พันธุ์ 329 ', price: 45 },
+  { id: 3, cat: 'strawberry', icon: '🍓', name: 'สตรอว์เบอร์รีแช่แข็ง (ถุง 1 กก.)', price: 55 },
+  { id: 4, cat: 'mango', icon: '🥭', name: 'มะม่วงน้ำดอกไม้สุก (กก.)', price: 50 },
+  { id: 5, cat: 'mango', icon: '🥭', name: 'มะม่วงโชคอนันต์ (กก.)', price: 60 },
+  { id: 6, cat: 'mango', icon: '🥭', name: 'มะม่วงมหาชนก (กก.)', price: 40 },
 ]
 
-function addToCart(id) {
-  const cart = JSON.parse(localStorage.getItem('cart') || '[]')
-  const item = cart.find(i => i.id === id)
-  if (item) item.qty++
-  else cart.push({ id, qty: 1 })
-  localStorage.setItem('cart', JSON.stringify(cart))
-  alert('เพิ่มลงตะกร้าแล้ว')
+const filters = [
+  { key: 'all', label: 'ทั้งหมด' },
+  { key: 'strawberry', label: 'สตรอว์เบอร์รี' },
+  { key: 'mango', label: 'มะม่วง' },
+]
+
+const pillClass = (active) =>
+  `rounded-full border px-6 py-2 transition ${
+    active
+      ? 'border-flame bg-flame text-white'
+      : 'border-carbon bg-white text-carbon hover:border-flame hover:text-flame'
+  }`
+
+function cardHTML(p) {
+  return `
+    <div class="flex flex-col items-center rounded-xl border border-carbon px-6 py-8 text-center">
+      <div class="mb-3 text-5xl">${p.icon}</div>
+      <h3 class="mb-2 text-sm font-semibold">${p.name}</h3>
+      <p class="mb-4 text-flame">${p.price.toLocaleString()} บาท</p>
+      <button data-add="${p.id}"
+        class="rounded-md bg-carbon px-6 py-2 text-white transition hover:bg-flame">
+        เพิ่มลงตะกร้า
+      </button>
+    </div>`
 }
 
-function render(filter = 'all') {
-  const list = products.filter(p => filter === 'all' || p.type === filter)
-  const tab = (key, label) => `
-    <button data-filter="${key}"
-      class="rounded-full border px-5 py-2 ${filter === key ? 'bg-flame text-white border-flame' : 'hover:border-flame'}">
-      ${label}
-    </button>`
+export function productsPage() {
+  const cat = new URLSearchParams(location.search).get('cat') || 'all'
+  const list = cat === 'all' ? products : products.filter((p) => p.cat === cat)
 
-  document.querySelector('#app').innerHTML = `
-    <section class="mx-auto max-w-5xl px-6 py-16">
-      <h1 class="text-center text-3xl font-bold">สินค้า</h1>
-      <div class="mt-6 flex justify-center gap-3">
-        ${tab('all', 'ทั้งหมด')}${tab('tire', 'ยางรถ')}${tab('shock', 'โช๊คอัพ')}
-      </div>
-      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        ${list.map(p => `
-          <div class="rounded-lg border p-6 text-center">
-            <div class="text-5xl">${p.icon}</div>
-            <h3 class="mt-3 font-semibold">${p.name}</h3>
-            <p class="my-2 text-flame">${p.price.toLocaleString()} บาท</p>
-            <button data-add="${p.id}"
-              class="rounded bg-carbon px-5 py-2 text-white hover:bg-flame">
-              เพิ่มลงตะกร้า
-            </button>
-          </div>`).join('')}
-      </div>
-    </section>`
+  return `
+    <section class="mx-auto max-w-5xl px-6 py-14">
+      <h1 class="mb-8 text-center text-3xl font-bold">สินค้า</h1>
 
-  document.querySelectorAll('[data-filter]').forEach(b =>
-    b.addEventListener('click', () => render(b.dataset.filter)))
-  document.querySelectorAll('[data-add]').forEach(b =>
-    b.addEventListener('click', () => addToCart(Number(b.dataset.add))))
+      <div id="filters" class="mb-10 flex justify-center gap-3">
+        ${filters.map((f) => `<button data-filter="${f.key}" class="${pillClass(f.key === cat)}">${f.label}</button>`).join('')}
+      </div>
+
+      <div id="grid" class="grid gap-6 md:grid-cols-3">
+        ${list.map(cardHTML).join('')}
+      </div>
+    </section>
+  `
 }
 
-export function productspage() {
-  render()
+// เรียกหลังจากเอา productsPage() ไปใส่ใน #app แล้ว
+export function initProductsPage() {
+  const grid = document.querySelector('#grid')
+  const filterBox = document.querySelector('#filters')
+
+  filterBox.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-filter]')
+    if (!btn) return
+    const key = btn.dataset.filter
+
+    filterBox.querySelectorAll('button').forEach((b) => {
+      b.className = pillClass(b === btn)
+    })
+
+    const list = key === 'all' ? products : products.filter((p) => p.cat === key)
+    grid.innerHTML = list.map(cardHTML).join('')
+  })
+
+  grid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-add]')
+    if (!btn) return
+    const id = Number(btn.dataset.add)
+
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]')
+    const item = cart.find((i) => i.id === id)
+    if (item) item.qty += 1
+    else cart.push({ id, qty: 1 })
+    localStorage.setItem('cart', JSON.stringify(cart))
+
+    btn.textContent = 'เพิ่มแล้ว ✓'
+    setTimeout(() => (btn.textContent = 'เพิ่มลงตะกร้า'), 1000)
+  })
 }
